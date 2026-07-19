@@ -1,63 +1,108 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <link rel="stylesheet" href="style.css">
-  <meta name=""viewport" content="width=device-width,initial-scale=1.0">
-  <title>Registration Form</title> 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Registration Form</title>
 </head>
-
 <body>
-      <h1>Account Registration Form</h1>
 
-  <form class="form-container">
-    <!-- first name, last name, dob, email, gender, tel number, address, ext contact info, account type, id card type, id number, password
-    1. personal details, 2. account information -->
+  <div class="main-container">
+    <h1 class="head">KDFH Account Registration Form</h1>
     
-    <div class="personal-info-section">
-      <input type="text" placeholder="First Name">
-      <input type="text" placeholder="Last Name">
-      <select>
-        <option value="FEMALE">Female</option>
-        <option value="MALE">Male</option>
-      </select>
-      <input type="number" placeholder="phone Number">
-      <input type="date" placeholder="Date of birth">
-      <textarea cols="60" rows="3" placeholder="Full Address"></textarea>
-    </div>
+    <!-- All input elements must live inside this form tag -->
+    <form class="form-container" id="registrationform">
+      
+      <!-- 1. Personal Details Section -->
+      <div class="personal-info-section">
+        <h2 class="section-title">Personal Details</h2>
+        <div class="form-group">
+          <!-- Fixed placeholders and unclosed tags here -->
+          <input type="text" id="firstname" placeholder="First name">
+          <input type="text" id="lastname" placeholder="Last name">
+          <select id="gender"> 
+            <option value="">Select Gender</option>
+            <option value="Female">Female</option>
+            <option value="male">Male</option>
+          </select>
+          <input type="number" id="phoneNumber" placeholder="Phone Number">
+          <input type="date" id="DOB" placeholder="Date of Birth">
+          <textarea id="address" cols="60" rows="3" placeholder="Full Address"></textarea>
+        </div>
+      </div>
 
-    <div class="ext-contact-section">
-      <input type="text" placeholder="First Name">
-      <input type="text" placeholder="Last Name">
-      <input type="number" placeholder="External Phone Number">
-      <input type="email" placeholder="external email">
-    </div>
+      <!-- 2. External Details Section -->
+      <div class="ext-contact-section">
+        <h2 class="section-title">External Details</h2>
+        <div class="form-group">
+          <input type="text" id="extFirstName" placeholder="First Name">
+          <input type="text" id="extLastName" placeholder="Last Name">
+          <input type="number" id="extphonenumber" placeholder="Phone Number">
+          <input type="email" id="extemail" placeholder="External Email">
+        </div>
+      </div>
 
-    <div class="account-section">
-      <label>Account Type</label>
-      <select>
-        <option value="1">Savings</option>
-        <option value="2">Current</option>
-        <option value="3">Domiciliary</option>
-      </select>
+      <!-- 3. Account Information Section -->
+      <div class="account-section">
+        <!-- Fixed missing <h2 class="section-title"> tag -->
+        <h2 class="section-title">Account Information</h2>
+        
+        <div class="form-group">
+          <label for="AccountType">Account Type</label>
+          <!-- Moved options inside the select element -->
+          <select id="AccountType">
+            <option value="1">Savings</option>
+            <option value="2">Current</option>
+            <option value="3">Domicillary</option>
+          </select>
+        </div>
 
-      <label>ID Type</label>
-      <select>
-        <option value="1">Voter's Card</option>
-        <option value="2">Driver's License</option>
-        <option value="3">International passport</option>
-        <option value="3">others</option>
-      </select>
+        <div class="form-group">
+          <label for="idType">ID Type</label>
+          
+          <select id="idType">
+            <option value="VOTERSCARD">Voter's Card</option>
+            <option value="DRIVERSLICENCE">Driver's Card</option>
+            <option value="INTLPASSPORT">International Passport</option>
+            <option value="OTHERS">Others</option>
+          </select>
+        </div>
+      </div>
 
-    </div>
+      <!-- 4. Password Section -->
+      <div class="password-section">
+        <h2 class="hide">Enter password here</h2>
+        <div class="form-group">
+          <input type="password" id="password" placeholder="Password">
+          <input type="password" id="confirmpassword" placeholder="Confirm password">
+        </div>
+      </div>
 
-    <div class="password-section">
-      <input type="password" placeholder="password">
-      <input type="password" placeholder="re-enter password">
-    </div>
+      <!-- Submit button must be inside the form -->
+      <button type="submit" class="button">Submit</button>
+    </form>
 
-  </form>
-  
+    <div id="output" class="output-section"></div>
+  </div>
+
+  <!-- YOUR MERGED JAVASCRIPT GOES HERE -->
+  <script>
+    const form = document.getElementById('registrationform');
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevents page reload
+      
+      // Example of how to read data from your form:
+      const firstName = document.getElementById('firstname').value;
+      const lastName = document.getElementById('lastname').value;
+      
+      console.log("Form Submitted!", { firstName, lastName });
+      
+      
+    });
+  </script>
+
 </body>
 </html>
-</body>
+           
