@@ -3,31 +3,142 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="style.css" />
   <title>Registration Form</title>
+  <style>
+*::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+* {
+    font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    padding: 14px 10px 20px;
+    color: #111111;
+    background: #101010;
+}
+
+.head {
+    color: #ffffff;
+    text-align: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin: 0 auto;
+    max-width: 600px;
+    padding: 1rem;
+}
+
+.personal-info-section,
+.ext-contact-section,
+.account-section,
+.password-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: #fff;
+    border-radius: 1rem;
+    padding: 1rem;
+}
+
+.section-title {
+    font-size: 1.1rem;
+}
+
+input, select, textarea, button {
+    padding: .5rem;
+    font-size: 1rem;
+}
+
+.form-group {
+    display: grid;
+    gap: .5rem;
+}
+
+.hide {
+    display: none;
+}
+
+.error-message {
+    color: #c0392b;
+    font-size: .85rem;
+}
+
+.input-error {
+    border: 1px solid #c0392b;
+}
+
+.output-section {
+    max-width: 600px;
+    margin: 1.5rem auto 0;
+    background: #fff;
+    border-radius: 1rem;
+    padding: 1rem;
+    color: #111;
+}
+
+.button {
+    cursor: pointer;
+    border: none;
+}
+
+@media (min-width: 600px) {
+    body {
+        background-color: rgb(226, 169, 169);
+    }
+    .form-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 900px;
+    }
+    .button {
+        grid-column: span 2;
+        padding: 1rem;
+    }
+}
+
+@media (min-width: 1025px) {
+    .hide {
+        display: block;
+    }
+    .button {
+        background-color: #000000;
+        color: #ffffff;
+        border-radius: 1rem;
+    }
+}
+
+  </style>
 </head>
 <body>
 
   <div class="main-container">
     <h1 class="head">KDFH Account Registration Form</h1>
-    
-    <!-- All input elements must live inside this form tag -->
-    <form class="form-container" id="registrationform">
-      
+
+    <form class="form-container" id="registrationform" novalidate>
+
       <!-- 1. Personal Details Section -->
       <div class="personal-info-section">
         <h2 class="section-title">Personal Details</h2>
         <div class="form-group">
-          <!-- Fixed placeholders and unclosed tags here -->
           <input type="text" id="firstname" placeholder="First name">
           <input type="text" id="lastname" placeholder="Last name">
-          <select id="gender"> 
+          <select id="gender">
             <option value="">Select Gender</option>
             <option value="Female">Female</option>
             <option value="male">Male</option>
           </select>
-          <input type="number" id="phoneNumber" placeholder="Phone Number">
-          <input type="date" id="DOB" placeholder="Date of Birth">
+          <input type="tel" id="phoneNumber" placeholder="Phone Number">
+          <input type="date" id="DOB">
           <textarea id="address" cols="60" rows="3" placeholder="Full Address"></textarea>
         </div>
       </div>
@@ -38,19 +149,17 @@
         <div class="form-group">
           <input type="text" id="extFirstName" placeholder="First Name">
           <input type="text" id="extLastName" placeholder="Last Name">
-          <input type="number" id="extphonenumber" placeholder="Phone Number">
+          <input type="tel" id="extphonenumber" placeholder="Phone Number">
           <input type="email" id="extemail" placeholder="External Email">
         </div>
       </div>
 
       <!-- 3. Account Information Section -->
       <div class="account-section">
-        <!-- Fixed missing <h2 class="section-title"> tag -->
         <h2 class="section-title">Account Information</h2>
-        
+
         <div class="form-group">
           <label for="AccountType">Account Type</label>
-          <!-- Moved options inside the select element -->
           <select id="AccountType">
             <option value="1">Savings</option>
             <option value="2">Current</option>
@@ -60,10 +169,9 @@
 
         <div class="form-group">
           <label for="idType">ID Type</label>
-          
           <select id="idType">
             <option value="VOTERSCARD">Voter's Card</option>
-            <option value="DRIVERSLICENCE">Driver's Card</option>
+            <option value="DRIVERSLICENCE">Driver's Licence</option>
             <option value="INTLPASSPORT">International Passport</option>
             <option value="OTHERS">Others</option>
           </select>
@@ -79,30 +187,154 @@
         </div>
       </div>
 
-      <!-- Submit button must be inside the form -->
       <button type="submit" class="button">Submit</button>
     </form>
 
     <div id="output" class="output-section"></div>
   </div>
 
-  <!-- YOUR MERGED JAVASCRIPT GOES HERE -->
   <script>
-    const form = document.getElementById('registrationform');
+document.addEventListener('DOMContentLoaded', () => {
+    const registrationForm = document.getElementById('registrationform');
+    const output = document.getElementById('output');
 
-    form.addEventListener('submit', function(event) {
-      event.preventDefault(); // Prevents page reload
-      
-      // Example of how to read data from your form:
-      const firstName = document.getElementById('firstname').value;
-      const lastName = document.getElementById('lastname').value;
-      
-      console.log("Form Submitted!", { firstName, lastName });
-      
-      
+    // In-memory store for this session (no browser storage APIs used)
+    const registrations = [];
+
+    const fields = {
+        firstname: document.getElementById('firstname'),
+        lastname: document.getElementById('lastname'),
+        gender: document.getElementById('gender'),
+        phoneNumber: document.getElementById('phoneNumber'),
+        DOB: document.getElementById('DOB'),
+        address: document.getElementById('address'),
+        extFirstName: document.getElementById('extFirstName'),
+        extLastName: document.getElementById('extLastName'),
+        extphonenumber: document.getElementById('extphonenumber'),
+        extemail: document.getElementById('extemail'),
+        AccountType: document.getElementById('AccountType'),
+        idType: document.getElementById('idType'),
+        password: document.getElementById('password'),
+        confirmpassword: document.getElementById('confirmpassword'),
+    };
+
+    registrationForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearErrors();
+
+        let isValid = true;
+
+        // Required text fields
+        ['firstname', 'lastname', 'extFirstName', 'extLastName', 'address'].forEach((key) => {
+            if (fields[key].value.trim() === '') {
+                showError(fields[key], 'This field is required.');
+                isValid = false;
+            }
+        });
+
+        if (fields.gender.value === '') {
+            showError(fields.gender, 'Please select a gender.');
+            isValid = false;
+        }
+
+        if (fields.phoneNumber.value.trim() === '') {
+            showError(fields.phoneNumber, 'Phone number is required.');
+            isValid = false;
+        }
+
+        if (fields.extphonenumber.value.trim() === '') {
+            showError(fields.extphonenumber, 'External phone number is required.');
+            isValid = false;
+        }
+
+        if (fields.DOB.value === '') {
+            showError(fields.DOB, 'Date of birth is required.');
+            isValid = false;
+        }
+
+        if (!validateEmail(fields.extemail.value.trim())) {
+            showError(fields.extemail, 'Please enter a valid email address.');
+            isValid = false;
+        }
+
+        if (fields.password.value.length < 8) {
+            showError(fields.password, 'Password must be at least 8 characters long.');
+            isValid = false;
+        }
+
+        if (fields.password.value !== fields.confirmpassword.value) {
+            showError(fields.confirmpassword, 'Passwords do not match.');
+            isValid = false;
+        }
+
+        if (isValid) {
+            const formData = {
+                firstname: fields.firstname.value.trim(),
+                lastname: fields.lastname.value.trim(),
+                gender: fields.gender.value,
+                phoneNumber: fields.phoneNumber.value.trim(),
+                dob: fields.DOB.value,
+                address: fields.address.value.trim(),
+                extFirstName: fields.extFirstName.value.trim(),
+                extLastName: fields.extLastName.value.trim(),
+                extphonenumber: fields.extphonenumber.value.trim(),
+                extemail: fields.extemail.value.trim(),
+                accountType: fields.AccountType.options[fields.AccountType.selectedIndex].text,
+                idType: fields.idType.options[fields.idType.selectedIndex].text,
+            };
+
+            registrations.push(formData);
+
+            alert('Registration successful!');
+            displaySavedData();
+            registrationForm.reset();
+        }
     });
-  </script>
 
+    function showError(inputElement, message) {
+        const formControl = inputElement.parentElement;
+        const errorDisplay = document.createElement('div');
+        errorDisplay.className = 'error-message';
+        errorDisplay.innerText = message;
+        formControl.appendChild(errorDisplay);
+        inputElement.classList.add('input-error');
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.error-message').forEach((el) => el.remove());
+        document.querySelectorAll('.input-error').forEach((el) => el.classList.remove('input-error'));
+    }
+
+    function validateEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+
+    function displaySavedData() {
+        if (registrations.length === 0) {
+            output.innerHTML = '<p>No registrations saved yet!</p>';
+            return;
+        }
+
+        let html = '<h2>Saved Registrations</h2>';
+        registrations.forEach((entry, index) => {
+            html += `
+                <div>
+                    <h3>Registration #${index + 1}</h3>
+                    <p>Name: ${entry.firstname} ${entry.lastname}</p>
+                    <p>External Email: ${entry.extemail}</p>
+                    <p>Account Type: ${entry.accountType}</p>
+                    <hr />
+                </div>
+            `;
+        });
+
+        output.innerHTML = html;
+    }
+
+    displaySavedData();
+});
+
+  </script>
 </body>
 </html>
-           
